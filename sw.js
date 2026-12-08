@@ -1,4 +1,4 @@
-const CACHE_NAME = "tartib-app-v1";
+const CACHE_NAME = "tartib-app-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -37,7 +37,6 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  // Network-first with cache fallback so updates arrive online and app works 100% offline
   event.respondWith(
     fetch(req)
       .then((res) => {

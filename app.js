@@ -8,12 +8,13 @@
   const SUPABASE_URL = "https://yiyawvrnhelxuzluvwpd.supabase.co";
   const SUPABASE_KEY = "sb_publishable_CI_1iW1wQdXZrhcFnaGnSA_tLGg-I7x";
   const SUPABASE_TABLE = "tartib_sync";
+  const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // Du..Ya (Mon..Sun)
 
   const I18N = {
     uz: {
       appTitle: "Tartib",
       streakUnit: "kun",
-      navToday: "📋 Bugungi kun tartibi",
+      navToday: "📋 Kun tartibi",
       navHistory: "📅 Kunlar tarixi va reyting",
       dailyProgressLabel: "Bugungi natija",
       matchRatingLabel: "Kunlik reyting",
@@ -26,6 +27,8 @@
       tierMotm: "Kun qahramoni ★",
       weeklyTitle: "So'nggi 7 kun (bosing)",
       streakRule: "50%+ = 🔥 kun",
+      weeklyPlannerLabel: "Haftalik routine (kunni tanlab tuzing)",
+      backToTodayBtn: "Bugunga qaytish",
       startTimeLabel: "Boshlanish",
       endTimeLabel: "Tugash",
       categoryLabel: "Yo'nalish",
@@ -34,11 +37,17 @@
       catGoal: "🎯 Maqsad",
       catDaily: "✅ Kundalik ish",
       taskPlaceholder: "Masalan: 20 ta yangi so'z yodlash...",
-      dailyRepeat: "Har kunlik routine",
+      repeatDaysLabel: "Qaysi kunlari takrorlansin?",
+      everyDayBtn: "Har kuni",
+      onlyTodayBtn: "Faqat bugun",
       priorityLabel: "⭐ Muhim",
       addBtn: "Qo'shish",
       filterAll: "Barchasi",
-      routineTitle: "🕒 Kunlik Jadval (Soatlar bo'yicha)",
+      todaySchedulePrefix: "🕒 Bugungi jadval",
+      templateScheduleSuffix: "jadvali (shablon)",
+      templateBannerText: "Bu kunning doimiy shablonini tahrirlayapsiz — har hafta shu kuni avtomatik chiqadi.",
+      editModalTitle: "Vazifani tahrirlash",
+      saveBtn: "Saqlash",
       histTotalDaysLabel: "Kunlar",
       histAvgRatingLabel: "O'rtacha baho",
       histAvgPercentLabel: "Bajarilish",
@@ -46,6 +55,8 @@
       heatmapRatedSuffix: "kun baholangan (so'nggi 1 yil)",
       monthNames: ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"],
       weekdayShorts: ["Du", "", "Ch", "", "Ju", "", ""],
+      weekdayTabsShort: ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"],
+      weekdayFull: ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"],
       histDaysListTitle: "📆 Kunlar ro'yxati",
       histNoData: "Hali birorta kun tarixi yozilmagan.",
       histDetailTasks: "Kunlik ishlar va soatlar",
@@ -68,34 +79,33 @@
       importJsonBtn: "📥 JSON yuklash",
       dayControlTitle: "Kunlik boshqaruv",
       dayControlDesc: "Har kunlik routine'ni yangi kun uchun tozalash yoki barcha ma'lumotlarni noldan boshlash.",
-      resetDayBtn: "🔄 Har kunlik vazifalarni yangilash",
+      resetDayBtn: "🔄 Bugungi kunni yangilash",
       resetAllBtn: "🗑 Barchasini tozalash",
-      emptyRoutine: "Hozircha kun tartibingiz bo'sh. Yuqoridan soat va maqsadlaringizni o'zingiz kiriting!",
+      emptyRoutine: "Bu kunda hozircha vazifalar yo'q. Yuqoridan soat va ishlaringizni kiriting!",
       emptyFilter: "Tanlangan yo'nalishda vazifalar yo'q.",
-      tagDaily: "Har kunlik",
+      tagEveryDay: "Har kuni",
+      tagOneTime: "Faqat bugun",
       tagPriority: "Muhim",
       editBtnTitle: "Tahrirlash",
       deleteBtnTitle: "O'chirish",
       minShort: "daq",
+      taskShort: "ish",
       syncLocal: "Local",
-      syncWifi: "Wi-Fi Sync",
       dayNames: ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"],
       mot0: "O'z soatlaringizni kiriting va kichik qadamdan boshlang.",
       motLow: "Yaxshi boshlanish! Davom eting, tartib har kuni kuchayadi.",
       motMid: "Zo'r! Kunlik rejaning yarmidan ko'pi bajarildi.",
       motFull: "Ajoyib! Bugungi barcha vazifalar bajarildi 🎉",
-      confirmResetDay: "Bugungi natija tarixga saqlanib, har kunlik routine yangilansinmi?",
-      confirmResetAll: "Barcha vazifalar, reyting va kunlar tarixi o'chirilsinmi?",
+      confirmResetDay: "Bugungi natija tarixga saqlanib, bugungi vazifalar qayta belgilansinmi?",
+      confirmResetAll: "Barcha vazifalar, haftalik jadval va tarix o'chirilsinmi?",
       importSuccess: "Ma'lumotlar muvaffaqiyatli yuklandi!",
-      importError: "JSON fayl formati noto'g'ri.",
-      editTitlePrompt: "Vazifa / maqsad nomini tahrirlang:",
-      editTimePrompt: "Vaqtni tahrirlang (HH:MM-HH:MM):"
+      importError: "JSON fayl formati noto'g'ri."
     },
     en: {
       appTitle: "Tartib",
       streakUnit: "days",
-      navToday: "📋 Today's Routine",
-      navHistory: "📅 Daily History & Ratings",
+      navToday: "📋 Routine",
+      navHistory: "📅 History & Ratings",
       dailyProgressLabel: "Today's Progress",
       matchRatingLabel: "Match Rating",
       autoRatingHint: "Calculated from daily tasks",
@@ -107,6 +117,8 @@
       tierMotm: "Man of the Match ★",
       weeklyTitle: "Last 7 Days (click any day)",
       streakRule: "50%+ = 🔥 day",
+      weeklyPlannerLabel: "Weekly routine (pick any weekday to plan)",
+      backToTodayBtn: "Back to today",
       startTimeLabel: "Start",
       endTimeLabel: "End",
       categoryLabel: "Category",
@@ -115,11 +127,17 @@
       catGoal: "🎯 Goal",
       catDaily: "✅ Daily",
       taskPlaceholder: "e.g. Memorize 20 new vocabulary words...",
-      dailyRepeat: "Daily routine",
+      repeatDaysLabel: "Repeat on which days?",
+      everyDayBtn: "Every day",
+      onlyTodayBtn: "Today only",
       priorityLabel: "⭐ Priority",
       addBtn: "Add",
       filterAll: "All",
-      routineTitle: "🕒 Daily Schedule (By Hours)",
+      todaySchedulePrefix: "🕒 Today's Schedule",
+      templateScheduleSuffix: "Schedule (Template)",
+      templateBannerText: "Editing this weekday's recurring template — it appears automatically every week on this day.",
+      editModalTitle: "Edit Task",
+      saveBtn: "Save",
       histTotalDaysLabel: "Days",
       histAvgRatingLabel: "Avg Rating",
       histAvgPercentLabel: "Completion",
@@ -127,6 +145,8 @@
       heatmapRatedSuffix: "rated days (last 12 months)",
       monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
       weekdayShorts: ["Mo", "", "We", "", "Fr", "", ""],
+      weekdayTabsShort: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+      weekdayFull: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
       histDaysListTitle: "📆 Recorded Days",
       histNoData: "No recorded days yet.",
       histDetailTasks: "Scheduled Routine & Tasks",
@@ -148,29 +168,28 @@
       exportJsonBtn: "💾 Export JSON",
       importJsonBtn: "📥 Import JSON",
       dayControlTitle: "Day Controls",
-      dayControlDesc: "Reset recurring daily routine for a new day or clear everything.",
-      resetDayBtn: "🔄 Start Fresh Day",
+      dayControlDesc: "Reset today's completion or clear your entire schedule and history.",
+      resetDayBtn: "🔄 Reset Today",
       resetAllBtn: "🗑 Reset Everything",
-      emptyRoutine: "Your schedule is empty. Add your own hours and goals above!",
+      emptyRoutine: "No tasks for this day yet. Add your hours and routine above!",
       emptyFilter: "No tasks in this category.",
-      tagDaily: "Daily",
+      tagEveryDay: "Every day",
+      tagOneTime: "Today only",
       tagPriority: "Priority",
       editBtnTitle: "Edit",
       deleteBtnTitle: "Delete",
       minShort: "min",
+      taskShort: "tasks",
       syncLocal: "Local",
-      syncWifi: "Wi-Fi Sync",
       dayNames: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
       mot0: "Add your own routine hours and start with one small step.",
       motLow: "Good start! Keep going, consistency beats perfection.",
       motMid: "Great job! Over half of today's plan is complete.",
       motFull: "Awesome! All tasks for today are done 🎉",
-      confirmResetDay: "Save today's log to history and reset daily routine?",
-      confirmResetAll: "Delete all tasks, ratings, and history?",
+      confirmResetDay: "Save today's log to history and reset today's checkboxes?",
+      confirmResetAll: "Delete all tasks, weekly routine, ratings, and history?",
       importSuccess: "Data imported successfully!",
-      importError: "Invalid JSON backup file.",
-      editTitlePrompt: "Edit task title:",
-      editTimePrompt: "Edit time range (HH:MM-HH:MM):"
+      importError: "Invalid JSON backup file."
     }
   };
 
@@ -179,6 +198,12 @@
     const m = String(date.getMonth() + 1).padStart(2, "0");
     const d = String(date.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
+  }
+
+  function getWeekdayOfDateKey(dateKey) {
+    const parts = String(dateKey || "").split("-").map(Number);
+    if (parts.length !== 3) return new Date().getDay();
+    return new Date(parts[0], parts[1] - 1, parts[2]).getDay();
   }
 
   function createId() {
@@ -222,12 +247,22 @@
   }
 
   let state = loadLocalState();
-  let activeView = "today"; // "today" | "history"
+  let activeView = "today";
   let activeFilter = "all";
+  let selectedWeekday = getWeekdayOfDateKey(state.currentDate);
   let selectedHistoryDate = state.currentDate;
-  let syncStatus = navigator.onLine ? "local" : "offline"; // "synced" | "offline" | "local"
+  let syncStatus = navigator.onLine ? "local" : "offline";
   let syncTimeout = null;
   let isSyncing = false;
+
+  // Add-form day selection state
+  let addSelectedDays = [selectedWeekday];
+  let addIsOneTime = false;
+
+  // Edit-modal state
+  let editingTaskId = null;
+  let editSelectedDays = [selectedWeekday];
+  let editIsOneTime = false;
 
   const els = {
     todayDateText: document.getElementById("todayDateText"),
@@ -251,15 +286,21 @@
     progressFill: document.getElementById("progressFill"),
     motivationText: document.getElementById("motivationText"),
     weekStrip: document.getElementById("weekStrip"),
+    weekdayTabs: document.getElementById("weekdayTabs"),
+    jumpToTodayBtn: document.getElementById("jumpToTodayBtn"),
     addTaskForm: document.getElementById("addTaskForm"),
     taskStartTime: document.getElementById("taskStartTime"),
     taskEndTime: document.getElementById("taskEndTime"),
     taskCategory: document.getElementById("taskCategory"),
     taskTitle: document.getElementById("taskTitle"),
-    taskDaily: document.getElementById("taskDaily"),
+    addDaysPicker: document.getElementById("addDaysPicker"),
+    selectAllDaysBtn: document.getElementById("selectAllDaysBtn"),
+    selectOneTimeBtn: document.getElementById("selectOneTimeBtn"),
     taskPriority: document.getElementById("taskPriority"),
     filterChips: document.querySelectorAll(".filter-chip"),
+    routineTitleText: document.getElementById("routineTitleText"),
     routineCount: document.getElementById("routineCount"),
+    templateModeBanner: document.getElementById("templateModeBanner"),
     routineContainer: document.getElementById("routineContainer"),
     histTotalDays: document.getElementById("histTotalDays"),
     histAvgRating: document.getElementById("histAvgRating"),
@@ -271,6 +312,17 @@
     heatmapGrid: document.getElementById("heatmapGrid"),
     historyDaysList: document.getElementById("historyDaysList"),
     historyDetailCard: document.getElementById("historyDetailCard"),
+    editModal: document.getElementById("editModal"),
+    closeEditModalBtn: document.getElementById("closeEditModalBtn"),
+    editTaskForm: document.getElementById("editTaskForm"),
+    editStartTime: document.getElementById("editStartTime"),
+    editEndTime: document.getElementById("editEndTime"),
+    editCategory: document.getElementById("editCategory"),
+    editTitle: document.getElementById("editTitle"),
+    editDaysPicker: document.getElementById("editDaysPicker"),
+    editAllDaysBtn: document.getElementById("editAllDaysBtn"),
+    editOneTimeBtn: document.getElementById("editOneTimeBtn"),
+    editPriority: document.getElementById("editPriority"),
     dataModal: document.getElementById("dataModal"),
     closeModalBtn: document.getElementById("closeModalBtn"),
     syncIdInput: document.getElementById("syncIdInput"),
@@ -304,13 +356,29 @@
     }
   }
 
-  function normalizeTask(task) {
+  function normalizeTask(task, fallbackDate) {
     const startTime = typeof task.startTime === "string" && /^\d{2}:\d{2}$/.test(task.startTime)
       ? task.startTime
       : "08:00";
     const endTime = typeof task.endTime === "string" && /^\d{2}:\d{2}$/.test(task.endTime)
       ? task.endTime
       : formatMinutesToTime(parseTimeToMinutes(startTime) + (Number(task.minutes) || 30));
+
+    let days = [];
+    let oneTimeDate = null;
+
+    if (typeof task.oneTimeDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(task.oneTimeDate)) {
+      oneTimeDate = task.oneTimeDate;
+    } else if (Array.isArray(task.days)) {
+      days = Array.from(new Set(task.days.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)));
+    } else {
+      // Legacy task migration
+      if (task.daily === false) {
+        oneTimeDate = fallbackDate || getLocalDateKey();
+      } else {
+        days = [...WEEKDAY_ORDER];
+      }
+    }
 
     return {
       id: task.id || createId(),
@@ -319,7 +387,8 @@
       startTime,
       endTime,
       minutes: calcDurationMinutes(startTime, endTime),
-      daily: Boolean(task.daily),
+      days,
+      oneTimeDate,
       priority: Boolean(task.priority),
       completed: Boolean(task.completed)
     };
@@ -328,23 +397,42 @@
   function normalizeState(raw) {
     const def = createDefaultState();
     if (!raw || typeof raw !== "object") return def;
+    const currentDate = typeof raw.currentDate === "string" ? raw.currentDate : def.currentDate;
 
     return {
       version: 2,
       lang: raw.lang === "en" ? "en" : "uz",
       theme: raw.theme === "dark" ? "dark" : "light",
-      currentDate: typeof raw.currentDate === "string" ? raw.currentDate : def.currentDate,
-      tasks: Array.isArray(raw.tasks) ? raw.tasks.map(normalizeTask).filter((item) => item.title) : [],
+      currentDate,
+      tasks: Array.isArray(raw.tasks)
+        ? raw.tasks.map((item) => normalizeTask(item, currentDate)).filter((item) => item.title)
+        : [],
       history: raw.history && typeof raw.history === "object" ? raw.history : {},
       updatedAt: Number(raw.updatedAt) || 0
     };
   }
 
+  function isTaskForWeekday(task, weekday, dateKey = null) {
+    if (task.oneTimeDate) {
+      return dateKey ? task.oneTimeDate === dateKey : false;
+    }
+    return Array.isArray(task.days) && task.days.includes(weekday);
+  }
+
+  function isTaskForToday(task) {
+    return isTaskForWeekday(task, getWeekdayOfDateKey(state.currentDate), state.currentDate);
+  }
+
+  function getTodayTasks() {
+    return state.tasks.filter(isTaskForToday);
+  }
+
   function getTodayStats() {
-    const total = state.tasks.length;
-    const completed = state.tasks.filter((task) => task.completed).length;
+    const todayTasks = getTodayTasks();
+    const total = todayTasks.length;
+    const completed = todayTasks.filter((task) => task.completed).length;
     const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
-    const autoRating = computeAutoRating(percent, state.tasks);
+    const autoRating = computeAutoRating(percent, todayTasks);
     return { completed, total, percent, autoRating };
   }
 
@@ -377,6 +465,7 @@
 
   function syncTodayIntoHistory() {
     if (!state.currentDate) return;
+    const todayTasks = getTodayTasks();
     const { completed, total, percent, autoRating } = getTodayStats();
     state.history[state.currentDate] = {
       date: state.currentDate,
@@ -384,7 +473,7 @@
       total,
       percent,
       autoRating,
-      tasks: state.tasks.map((task) => ({
+      tasks: todayTasks.map((task) => ({
         id: task.id,
         title: task.title,
         category: task.category,
@@ -530,6 +619,9 @@
         if (forceTakeRemote || (!isPendingSync() && remoteUpdated > localUpdated)) {
           state = normalizeState(remoteRow.payload);
           ensureToday();
+          selectedWeekday = getWeekdayOfDateKey(state.currentDate);
+          addSelectedDays = [selectedWeekday];
+          addIsOneTime = false;
           saveState({ skipCloud: true });
           setPendingSync(false);
           renderAll();
@@ -541,7 +633,6 @@
         updateSyncBadge();
         if (showModalStatus) setModalSyncMsg(t("syncOkMsg"), "ok");
       } else {
-        // First time creating this sync_id in cloud
         if (state.tasks.length > 0 || (state.updatedAt || 0) > 0 || Object.keys(state.history).length > 0) {
           await pushToCloud({ showModalStatus });
         } else {
@@ -585,12 +676,16 @@
   function archiveDayAndRollover(newDateKey) {
     syncTodayIntoHistory();
 
+    // Remove expired one-time tasks and reset completion for recurring weekly tasks
     state.tasks = state.tasks
-      .filter((task) => task.daily || !task.completed)
-      .map((task) => (task.daily ? { ...task, completed: false } : task));
+      .filter((task) => !task.oneTimeDate || task.oneTimeDate === newDateKey)
+      .map((task) => (task.oneTimeDate ? task : { ...task, completed: false }));
 
     state.currentDate = newDateKey;
+    selectedWeekday = getWeekdayOfDateKey(newDateKey);
     selectedHistoryDate = newDateKey;
+    addSelectedDays = [selectedWeekday];
+    addIsOneTime = false;
     syncTodayIntoHistory();
   }
 
@@ -748,20 +843,128 @@
     }
   }
 
+  function renderWeekdayTabs() {
+    const todayWeekday = getWeekdayOfDateKey(state.currentDate);
+    const shorts = t("weekdayTabsShort");
+    els.weekdayTabs.innerHTML = "";
+
+    WEEKDAY_ORDER.forEach((wd) => {
+      const isToday = wd === todayWeekday;
+      const isActive = wd === selectedWeekday;
+      const count = state.tasks.filter((task) => isTaskForWeekday(task, wd, isToday ? state.currentDate : null)).length;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `weekday-tab${isToday ? " is-today" : ""}${isActive ? " active" : ""}`;
+      btn.innerHTML = `
+        <span class="weekday-tab-name">${shorts[wd]}</span>
+        <span class="weekday-tab-count">${count} ${t("taskShort")}</span>
+      `;
+      btn.addEventListener("click", () => {
+        selectedWeekday = wd;
+        addIsOneTime = false;
+        addSelectedDays = [wd];
+        renderWeekdayTabs();
+        renderAddDaysPicker();
+        renderRoutine();
+      });
+      els.weekdayTabs.appendChild(btn);
+    });
+
+    els.jumpToTodayBtn.hidden = selectedWeekday === todayWeekday;
+  }
+
+  function renderDayChipsGrid(containerEl, selectedDays, isOneTime, onToggleDay) {
+    const shorts = t("weekdayTabsShort");
+    containerEl.innerHTML = "";
+    WEEKDAY_ORDER.forEach((wd) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      const isSel = !isOneTime && selectedDays.includes(wd);
+      chip.className = `day-chip${isSel ? " selected" : ""}`;
+      chip.textContent = shorts[wd];
+      chip.addEventListener("click", () => onToggleDay(wd));
+      containerEl.appendChild(chip);
+    });
+  }
+
+  function renderAddDaysPicker() {
+    renderDayChipsGrid(els.addDaysPicker, addSelectedDays, addIsOneTime, (wd) => {
+      addIsOneTime = false;
+      if (addSelectedDays.includes(wd)) {
+        if (addSelectedDays.length > 1) {
+          addSelectedDays = addSelectedDays.filter((d) => d !== wd);
+        }
+      } else {
+        addSelectedDays = [...addSelectedDays, wd];
+      }
+      renderAddDaysPicker();
+    });
+
+    els.selectAllDaysBtn.classList.toggle("active", !addIsOneTime && addSelectedDays.length === 7);
+    els.selectOneTimeBtn.classList.toggle("active", addIsOneTime);
+  }
+
+  function renderEditDaysPicker() {
+    renderDayChipsGrid(els.editDaysPicker, editSelectedDays, editIsOneTime, (wd) => {
+      editIsOneTime = false;
+      if (editSelectedDays.includes(wd)) {
+        if (editSelectedDays.length > 1) {
+          editSelectedDays = editSelectedDays.filter((d) => d !== wd);
+        }
+      } else {
+        editSelectedDays = [...editSelectedDays, wd];
+      }
+      renderEditDaysPicker();
+    });
+
+    els.editAllDaysBtn.classList.toggle("active", !editIsOneTime && editSelectedDays.length === 7);
+    els.editOneTimeBtn.classList.toggle("active", editIsOneTime);
+  }
+
+  function formatTaskDaysLabel(task) {
+    if (task.oneTimeDate) return t("tagOneTime");
+    if (!Array.isArray(task.days) || task.days.length === 7) return t("tagEveryDay");
+    const shorts = t("weekdayTabsShort");
+    return WEEKDAY_ORDER.filter((d) => task.days.includes(d)).map((d) => shorts[d]).join(", ");
+  }
+
   function renderRoutine() {
-    const filtered = state.tasks
+    const todayWeekday = getWeekdayOfDateKey(state.currentDate);
+    const isViewingToday = selectedWeekday === todayWeekday;
+    const fullDayName = t("weekdayFull")[selectedWeekday];
+
+    els.routineTitleText.textContent = isViewingToday
+      ? `${t("todaySchedulePrefix")} (${fullDayName})`
+      : `📅 ${fullDayName} — ${t("templateScheduleSuffix")}`;
+
+    els.templateModeBanner.hidden = isViewingToday;
+    if (!isViewingToday) {
+      els.templateModeBanner.textContent = t("templateBannerText");
+    }
+
+    const dayTasks = state.tasks.filter((task) =>
+      isTaskForWeekday(task, selectedWeekday, isViewingToday ? state.currentDate : null)
+    );
+
+    const filtered = dayTasks
       .filter((task) => activeFilter === "all" || task.category === activeFilter)
       .slice()
       .sort((a, b) => parseTimeToMinutes(a.startTime) - parseTimeToMinutes(b.startTime));
 
-    const doneCount = filtered.filter((task) => task.completed).length;
-    els.routineCount.textContent = `${doneCount} / ${filtered.length}`;
+    if (isViewingToday) {
+      const doneCount = filtered.filter((task) => task.completed).length;
+      els.routineCount.textContent = `${doneCount} / ${filtered.length}`;
+    } else {
+      els.routineCount.textContent = `${filtered.length} ${t("taskShort")}`;
+    }
+
     els.routineContainer.innerHTML = "";
 
     if (filtered.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-block";
-      empty.textContent = state.tasks.length === 0 ? t("emptyRoutine") : t("emptyFilter");
+      empty.textContent = dayTasks.length === 0 ? t("emptyRoutine") : t("emptyFilter");
       els.routineContainer.appendChild(empty);
       return;
     }
@@ -771,14 +974,22 @@
 
     filtered.forEach((task) => {
       const li = document.createElement("li");
-      li.className = `task-item${task.completed ? " completed" : ""}`;
+      li.className = `task-item${isViewingToday && task.completed ? " completed" : ""}`;
 
-      const checkBtn = document.createElement("button");
-      checkBtn.type = "button";
-      checkBtn.className = "task-check";
-      checkBtn.setAttribute("aria-label", task.title);
-      checkBtn.innerHTML = task.completed ? "✓" : "";
-      checkBtn.addEventListener("click", () => toggleTask(task.id));
+      if (isViewingToday) {
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.className = "task-check";
+        checkBtn.setAttribute("aria-label", task.title);
+        checkBtn.innerHTML = task.completed ? "✓" : "";
+        checkBtn.addEventListener("click", () => toggleTask(task.id));
+        li.appendChild(checkBtn);
+      } else {
+        const planIcon = document.createElement("div");
+        planIcon.className = "task-plan-icon";
+        planIcon.textContent = "🕒";
+        li.appendChild(planIcon);
+      }
 
       const timeCol = document.createElement("div");
       timeCol.className = "task-time-col";
@@ -803,12 +1014,11 @@
       catBadge.textContent = categoryLabel(task.category);
       meta.appendChild(catBadge);
 
-      if (task.daily) {
-        const dailyTag = document.createElement("span");
-        dailyTag.className = "tag";
-        dailyTag.textContent = t("tagDaily");
-        meta.appendChild(dailyTag);
-      }
+      const daysTag = document.createElement("span");
+      daysTag.className = "tag";
+      daysTag.textContent = formatTaskDaysLabel(task);
+      meta.appendChild(daysTag);
+
       if (task.priority) {
         const prioTag = document.createElement("span");
         prioTag.className = "tag priority";
@@ -825,7 +1035,7 @@
       editBtn.className = "mini-btn";
       editBtn.title = t("editBtnTitle");
       editBtn.textContent = "✏️";
-      editBtn.addEventListener("click", () => editTask(task.id));
+      editBtn.addEventListener("click", () => openEditModal(task.id));
 
       const delBtn = document.createElement("button");
       delBtn.type = "button";
@@ -837,7 +1047,6 @@
       actions.appendChild(editBtn);
       actions.appendChild(delBtn);
 
-      li.appendChild(checkBtn);
       li.appendChild(timeCol);
       li.appendChild(content);
       li.appendChild(actions);
@@ -851,7 +1060,7 @@
     const now = new Date();
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayKey = getLocalDateKey(todayMidnight);
-    const todayWeekday = (todayMidnight.getDay() + 6) % 7; // Mon=0..Sun=6
+    const todayWeekday = (todayMidnight.getDay() + 6) % 7;
 
     const startDate = new Date(todayMidnight);
     startDate.setDate(todayMidnight.getDate() - todayWeekday - 52 * 7);
@@ -922,7 +1131,6 @@
     }
 
     els.heatmapSubtitle.textContent = `${ratedCount} ${t("heatmapRatedSuffix")}`;
-    // Scroll to the rightmost (latest) weeks on mobile/narrow viewports
     requestAnimationFrame(() => {
       els.heatmapScroll.scrollLeft = els.heatmapScroll.scrollWidth;
     });
@@ -1080,6 +1288,8 @@
     applyThemeAndLang();
     renderDateHeader();
     renderOverview();
+    renderWeekdayTabs();
+    renderAddDaysPicker();
     renderRoutine();
     if (activeView === "history") {
       renderHistoryView();
@@ -1105,6 +1315,11 @@
     const endTime = els.taskEndTime.value || "08:00";
     const minutes = calcDurationMinutes(startTime, endTime);
 
+    const days = addIsOneTime
+      ? []
+      : (addSelectedDays.length > 0 ? [...addSelectedDays] : [selectedWeekday]);
+    const oneTimeDate = addIsOneTime ? state.currentDate : null;
+
     state.tasks.push({
       id: createId(),
       category: els.taskCategory.value,
@@ -1112,10 +1327,15 @@
       startTime,
       endTime,
       minutes,
-      daily: els.taskDaily.checked,
+      days,
+      oneTimeDate,
       priority: els.taskPriority.checked,
       completed: false
     });
+
+    if (addIsOneTime) {
+      selectedWeekday = getWeekdayOfDateKey(state.currentDate);
+    }
 
     els.taskStartTime.value = endTime;
     els.taskEndTime.value = formatMinutesToTime(parseTimeToMinutes(endTime) + 60);
@@ -1124,31 +1344,54 @@
 
     saveState();
     renderOverview();
+    renderWeekdayTabs();
     renderRoutine();
   }
 
-  function editTask(id) {
+  function openEditModal(id) {
     const task = state.tasks.find((item) => item.id === id);
     if (!task) return;
 
-    const nextTitle = window.prompt(t("editTitlePrompt"), task.title);
-    if (nextTitle === null) return;
-    const trimmedTitle = nextTitle.trim();
-    if (!trimmedTitle) return;
+    editingTaskId = id;
+    els.editStartTime.value = task.startTime || "08:00";
+    els.editEndTime.value = task.endTime || "09:00";
+    els.editCategory.value = task.category;
+    els.editTitle.value = task.title;
+    els.editPriority.checked = Boolean(task.priority);
 
-    const currentRange = `${task.startTime}-${task.endTime}`;
-    const nextRange = window.prompt(t("editTimePrompt"), currentRange);
-    if (nextRange !== null) {
-      const match = nextRange.trim().match(/^(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})$/);
-      if (match) {
-        task.startTime = match[1];
-        task.endTime = match[2];
-        task.minutes = calcDurationMinutes(task.startTime, task.endTime);
-      }
-    }
+    editIsOneTime = Boolean(task.oneTimeDate);
+    editSelectedDays = editIsOneTime ? [] : [...(task.days || [selectedWeekday])];
+    renderEditDaysPicker();
 
-    task.title = trimmedTitle;
+    els.editModal.hidden = false;
+  }
+
+  function saveEditedTask(e) {
+    e.preventDefault();
+    const task = state.tasks.find((item) => item.id === editingTaskId);
+    if (!task) return;
+
+    const title = els.editTitle.value.trim();
+    if (!title) return;
+
+    const startTime = els.editStartTime.value || task.startTime;
+    const endTime = els.editEndTime.value || task.endTime;
+
+    task.title = title;
+    task.startTime = startTime;
+    task.endTime = endTime;
+    task.minutes = calcDurationMinutes(startTime, endTime);
+    task.category = els.editCategory.value;
+    task.priority = els.editPriority.checked;
+    task.oneTimeDate = editIsOneTime ? state.currentDate : null;
+    task.days = editIsOneTime ? [] : (editSelectedDays.length > 0 ? [...editSelectedDays] : [selectedWeekday]);
+
+    els.editModal.hidden = true;
+    editingTaskId = null;
+
     saveState();
+    renderOverview();
+    renderWeekdayTabs();
     renderRoutine();
   }
 
@@ -1156,6 +1399,7 @@
     state.tasks = state.tasks.filter((item) => item.id !== id);
     saveState();
     renderOverview();
+    renderWeekdayTabs();
     renderRoutine();
   }
 
@@ -1227,6 +1471,9 @@
         const parsed = JSON.parse(String(reader.result));
         state = normalizeState(parsed);
         ensureToday();
+        selectedWeekday = getWeekdayOfDateKey(state.currentDate);
+        addSelectedDays = [selectedWeekday];
+        addIsOneTime = false;
         saveState();
         renderAll();
         alert(t("importSuccess"));
@@ -1243,7 +1490,51 @@
   els.navTodayBtn.addEventListener("click", () => switchView("today"));
   els.navHistoryBtn.addEventListener("click", () => switchView("history"));
 
+  els.jumpToTodayBtn.addEventListener("click", () => {
+    selectedWeekday = getWeekdayOfDateKey(state.currentDate);
+    addIsOneTime = false;
+    addSelectedDays = [selectedWeekday];
+    renderWeekdayTabs();
+    renderAddDaysPicker();
+    renderRoutine();
+  });
+
+  els.selectAllDaysBtn.addEventListener("click", () => {
+    addIsOneTime = false;
+    addSelectedDays = [...WEEKDAY_ORDER];
+    renderAddDaysPicker();
+  });
+
+  els.selectOneTimeBtn.addEventListener("click", () => {
+    addIsOneTime = true;
+    addSelectedDays = [];
+    renderAddDaysPicker();
+  });
+
+  els.editAllDaysBtn.addEventListener("click", () => {
+    editIsOneTime = false;
+    editSelectedDays = [...WEEKDAY_ORDER];
+    renderEditDaysPicker();
+  });
+
+  els.editOneTimeBtn.addEventListener("click", () => {
+    editIsOneTime = true;
+    editSelectedDays = [];
+    renderEditDaysPicker();
+  });
+
   els.addTaskForm.addEventListener("submit", addTask);
+  els.editTaskForm.addEventListener("submit", saveEditedTask);
+
+  els.closeEditModalBtn.addEventListener("click", () => {
+    els.editModal.hidden = true;
+  });
+
+  els.editModal.addEventListener("click", (e) => {
+    if (e.target === els.editModal) {
+      els.editModal.hidden = true;
+    }
+  });
 
   els.filterChips.forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -1308,6 +1599,9 @@
     state = createDefaultState();
     state.lang = keepLang;
     state.theme = keepTheme;
+    selectedWeekday = getWeekdayOfDateKey(state.currentDate);
+    addSelectedDays = [selectedWeekday];
+    addIsOneTime = false;
     saveState();
     renderAll();
     els.dataModal.hidden = true;

@@ -525,6 +525,170 @@ body {
   min-width: 0;
 }
 
+/* 7-Day Weekday Switcher */
+.weekday-switch-card {
+  padding: 14px 16px;
+}
+
+.weekday-switch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.weekday-tabs {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekday-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.weekday-tab:hover {
+  border-color: var(--primary);
+}
+
+.weekday-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.weekday-tab-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.weekday-tab-count {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.weekday-tab.active .weekday-tab-count {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.weekday-tab.is-today:not(.active) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* Repeat Days Picker */
+.repeat-picker-block {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.repeat-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.repeat-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.repeat-presets {
+  display: flex;
+  gap: 6px;
+}
+
+.preset-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset-chip.active,
+.preset-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.day-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day-chip {
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.day-chip.selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.template-mode-banner {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.task-plan-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  flex-shrink: 0;
+}
+
+.edit-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 /* Inputs & Buttons */
 .input {
   width: 100%;
@@ -1391,6 +1555,19 @@ body {
     width: 100%;
     padding: 0 2px;
     font-size: 0.62rem;
+  }
+
+  .weekday-tabs,
+  .day-chips-grid {
+    gap: 4px;
+  }
+
+  .weekday-tab {
+    padding: 7px 2px;
+  }
+
+  .weekday-tab-name {
+    font-size: 0.74rem;
   }
 
   .time-row {

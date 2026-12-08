@@ -56,11 +56,11 @@
 
     <!-- Primary Navigation Tabs -->
     <nav class="main-nav" aria-label="Asosiy bo'limlar">
-      <button class="nav-tab active" data-view="today" id="navTodayBtn" type="button" data-i18n="navToday">📋 Bugungi kun tartibi</button>
+      <button class="nav-tab active" data-view="today" id="navTodayBtn" type="button" data-i18n="navToday">📋 Kun tartibi</button>
       <button class="nav-tab" data-view="history" id="navHistoryBtn" type="button" data-i18n="navHistory">📅 Kunlar tarixi va reyting</button>
     </nav>
 
-    <!-- VIEW 1: TODAY'S ROUTINE -->
+    <!-- VIEW 1: ROUTINE & TODAY -->
     <div id="todayView">
       <!-- Summary, Automatic Football Rating & Weekly Strip -->
       <section class="overview-grid" aria-label="Kunlik ko'rsatkichlar">
@@ -111,6 +111,16 @@
 
       <!-- Main Routine Workspace -->
       <main class="tasks-column">
+        <!-- 7-Day Routine Switcher -->
+        <section class="card weekday-switch-card" aria-label="Hafta kunlari jadvali">
+          <div class="weekday-switch-head">
+            <span class="eyebrow" data-i18n="weeklyPlannerLabel">Haftalik routine (kunni tanlab tuzing)</span>
+            <button class="btn-mini-reset" id="jumpToTodayBtn" type="button" hidden data-i18n="backToTodayBtn">Bugunga qaytish</button>
+          </div>
+          <div class="weekday-tabs" id="weekdayTabs"></div>
+        </section>
+
+        <!-- Add Task / Routine Form -->
         <form class="card add-task-card" id="addTaskForm">
           <div class="time-row">
             <label class="time-field">
@@ -144,13 +154,20 @@
             />
           </div>
 
+          <!-- Repeat Days Picker -->
+          <div class="repeat-picker-block">
+            <div class="repeat-picker-head">
+              <span class="repeat-label" data-i18n="repeatDaysLabel">Qaysi kunlari takrorlansin?</span>
+              <div class="repeat-presets">
+                <button class="preset-chip" id="selectAllDaysBtn" type="button" data-i18n="everyDayBtn">Har kuni</button>
+                <button class="preset-chip" id="selectOneTimeBtn" type="button" data-i18n="onlyTodayBtn">Faqat bugun</button>
+              </div>
+            </div>
+            <div class="day-chips-grid" id="addDaysPicker"></div>
+          </div>
+
           <div class="add-form-meta">
             <div class="meta-controls">
-              <label class="toggle-chip">
-                <input type="checkbox" id="taskDaily" checked />
-                <span data-i18n="dailyRepeat">Har kunlik routine</span>
-              </label>
-
               <label class="toggle-chip">
                 <input type="checkbox" id="taskPriority" />
                 <span data-i18n="priorityLabel">⭐ Muhim</span>
@@ -176,9 +193,10 @@
         <!-- Routine Timeline Card -->
         <section class="card routine-card">
           <div class="routine-head">
-            <h3 class="card-title" data-i18n="routineTitle">🕒 Kunlik Jadval (Soatlar bo'yicha)</h3>
+            <h3 class="card-title" id="routineTitleText">🕒 Bugungi Jadval</h3>
             <span class="block-count" id="routineCount">0 / 0</span>
           </div>
+          <div class="template-mode-banner" id="templateModeBanner" hidden></div>
           <div id="routineContainer"></div>
         </section>
       </main>
@@ -239,6 +257,58 @@
 
         <div class="card history-detail-card" id="historyDetailCard"></div>
       </section>
+    </div>
+  </div>
+
+  <!-- Edit Task Modal (Mobile-friendly) -->
+  <div class="modal-backdrop" id="editModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal-head">
+        <h3 id="editModalTitle" data-i18n="editModalTitle">Vazifani tahrirlash</h3>
+        <button class="icon-btn" id="closeEditModalBtn" type="button" aria-label="Yopish">✕</button>
+      </div>
+      <form id="editTaskForm" class="edit-modal-form">
+        <div class="time-row">
+          <label class="time-field">
+            <span data-i18n="startTimeLabel">Boshlanish</span>
+            <input type="time" id="editStartTime" class="input time-input" required />
+          </label>
+          <label class="time-field">
+            <span data-i18n="endTimeLabel">Tugash</span>
+            <input type="time" id="editEndTime" class="input time-input" required />
+          </label>
+          <label class="time-field cat-field">
+            <span data-i18n="categoryLabel">Yo'nalish</span>
+            <select id="editCategory" class="input select-input">
+              <option value="english" data-i18n="catEnglish">🇬🇧 Ingliz tili</option>
+              <option value="study" data-i18n="catStudy">📚 O'qish</option>
+              <option value="goal" data-i18n="catGoal">🎯 Maqsad</option>
+              <option value="daily" data-i18n="catDaily">✅ Kundalik ish</option>
+            </select>
+          </label>
+        </div>
+
+        <input type="text" id="editTitle" class="input text-input" maxlength="120" required />
+
+        <div class="repeat-picker-block">
+          <div class="repeat-picker-head">
+            <span class="repeat-label" data-i18n="repeatDaysLabel">Qaysi kunlari takrorlansin?</span>
+            <div class="repeat-presets">
+              <button class="preset-chip" id="editAllDaysBtn" type="button" data-i18n="everyDayBtn">Har kuni</button>
+              <button class="preset-chip" id="editOneTimeBtn" type="button" data-i18n="onlyTodayBtn">Faqat bugun</button>
+            </div>
+          </div>
+          <div class="day-chips-grid" id="editDaysPicker"></div>
+        </div>
+
+        <div class="add-form-meta">
+          <label class="toggle-chip">
+            <input type="checkbox" id="editPriority" />
+            <span data-i18n="priorityLabel">⭐ Muhim</span>
+          </label>
+          <button type="submit" class="btn btn-primary" data-i18n="saveBtn">Saqlash</button>
+        </div>
+      </form>
     </div>
   </div>
 
