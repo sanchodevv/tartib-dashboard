@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Tartib — Kunlik Routine & Reyting Dashboard</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Tartib</h1>
+          <p class="brand-subtitle" id="todayDateText">—</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="sync-pill" id="syncBadge" title="Saqlash holati">
+          <span class="sync-dot"></span>
+          <span class="sync-text" id="syncText">Local</span>
+        </span>
+
+        <div class="streak-badge" id="streakBadge" title="Ketma-ket kunlar">
+          <span>🔥</span>
+          <span id="streakCount">0</span>
+          <span data-i18n="streakUnit">kun</span>
+        </div>
+
+        <button class="icon-btn" id="langToggleBtn" type="button" aria-label="Tilni almashtirish">
+          <span id="langLabel">O'Z</span>
+        </button>
+
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Tungi/Kunduzgi rejim">
+          <span id="themeIcon">🌙</span>
+        </button>
+
+        <button class="icon-btn" id="dataModalBtn" type="button" aria-label="Eksport va zaxira">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="main-nav" aria-label="Asosiy bo'limlar">
+      <button class="nav-tab active" data-view="today" id="navTodayBtn" type="button" data-i18n="navToday">📋 Bugungi kun tartibi</button>
+      <button class="nav-tab" data-view="history" id="navHistoryBtn" type="button" data-i18n="navHistory">📅 Kunlar tarixi va reyting</button>
+    </nav>
+
+    <!-- VIEW 1: TODAY'S ROUTINE -->
+    <div id="todayView">
+      <!-- Summary, Automatic Football Rating & Weekly Strip -->
+      <section class="overview-grid" aria-label="Kunlik ko'rsatkichlar">
+        <div class="card progress-card">
+          <div class="progress-card-head">
+            <div>
+              <p class="eyebrow" data-i18n="dailyProgressLabel">Bugungi natija</p>
+              <h2 class="big-stat">
+                <span id="progressPercent">0%</span>
+                <span class="stat-sub" id="progressFraction">0 / 0</span>
+              </h2>
+            </div>
+
+            <!-- Automatic Football-Style Match Rating Box -->
+            <div class="match-rating-box">
+              <div class="rating-pill-lg tier-none" id="heroRatingBadge">—</div>
+              <div class="match-rating-meta">
+                <span class="eyebrow" data-i18n="matchRatingLabel">Kunlik reyting</span>
+                <div class="match-rating-tier" id="heroRatingTier">—</div>
+                <div class="match-rating-sub" data-i18n="autoRatingHint">Ishlar bajarilishiga qarab</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+          </div>
+
+          <div class="rating-legend">
+            <span class="legend-chip"><i class="dot poor"></i> 1–3.9</span>
+            <span class="legend-chip"><i class="dot low"></i> 4–5.9</span>
+            <span class="legend-chip"><i class="dot ok"></i> 6–7.4</span>
+            <span class="legend-chip"><i class="dot good"></i> 7.5–8.9</span>
+            <span class="legend-chip"><i class="dot motm"></i> 9–10 ★</span>
+          </div>
+
+          <p class="motivation-text" id="motivationText"></p>
+        </div>
+
+        <div class="card week-card">
+          <div class="week-card-head">
+            <span class="eyebrow" data-i18n="weeklyTitle">So'nggi 7 kun (bosing)</span>
+            <span class="week-hint" data-i18n="streakRule">50%+ = 🔥 kun</span>
+          </div>
+          <div class="week-strip" id="weekStrip"></div>
+        </div>
+      </section>
+
+      <!-- Main Routine Workspace -->
+      <main class="tasks-column">
+        <form class="card add-task-card" id="addTaskForm">
+          <div class="time-row">
+            <label class="time-field">
+              <span data-i18n="startTimeLabel">Boshlanish</span>
+              <input type="time" id="taskStartTime" class="input time-input" value="07:00" required />
+            </label>
+            <label class="time-field">
+              <span data-i18n="endTimeLabel">Tugash</span>
+              <input type="time" id="taskEndTime" class="input time-input" value="08:00" required />
+            </label>
+            <label class="time-field cat-field">
+              <span data-i18n="categoryLabel">Yo'nalish</span>
+              <select id="taskCategory" class="input select-input" aria-label="Yo'nalish">
+                <option value="english" data-i18n="catEnglish">🇬🇧 Ingliz tili</option>
+                <option value="study" data-i18n="catStudy">📚 O'qish</option>
+                <option value="goal" data-i18n="catGoal">🎯 Maqsad</option>
+                <option value="daily" data-i18n="catDaily">✅ Kundalik ish</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="title-row">
+            <input
+              type="text"
+              id="taskTitle"
+              class="input text-input"
+              placeholder="Masalan: 20 ta yangi so'z yodlash..."
+              data-i18n-placeholder="taskPlaceholder"
+              maxlength="120"
+              required
+            />
+          </div>
+
+          <div class="add-form-meta">
+            <div class="meta-controls">
+              <label class="toggle-chip">
+                <input type="checkbox" id="taskDaily" checked />
+                <span data-i18n="dailyRepeat">Har kunlik routine</span>
+              </label>
+
+              <label class="toggle-chip">
+                <input type="checkbox" id="taskPriority" />
+                <span data-i18n="priorityLabel">⭐ Muhim</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="addTaskBtn">
+              <span>+</span>
+              <span data-i18n="addBtn">Qo'shish</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Category Filter Tabs -->
+        <div class="filter-bar" role="tablist" aria-label="Yo'nalishlar filtri">
+          <button class="filter-chip active" data-filter="all" type="button" data-i18n="filterAll">Barchasi</button>
+          <button class="filter-chip" data-filter="english" type="button" data-i18n="catEnglish">🇬🇧 Ingliz tili</button>
+          <button class="filter-chip" data-filter="study" type="button" data-i18n="catStudy">📚 O'qish</button>
+          <button class="filter-chip" data-filter="goal" type="button" data-i18n="catGoal">🎯 Maqsad</button>
+          <button class="filter-chip" data-filter="daily" type="button" data-i18n="catDaily">✅ Kundalik ish</button>
+        </div>
+
+        <!-- Routine Timeline Card -->
+        <section class="card routine-card">
+          <div class="routine-head">
+            <h3 class="card-title" data-i18n="routineTitle">🕒 Kunlik Jadval (Soatlar bo'yicha)</h3>
+            <span class="block-count" id="routineCount">0 / 0</span>
+          </div>
+          <div id="routineContainer"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- VIEW 2: MULTI-DAY HISTORY & RATINGS -->
+    <div id="historyView" hidden>
+      <section class="history-summary-grid" aria-label="Umumiy statistika">
+        <div class="card stat-mini-card">
+          <span class="eyebrow" data-i18n="histTotalDaysLabel">Kunlar</span>
+          <div class="stat-mini-val" id="histTotalDays">0</div>
+        </div>
+        <div class="card stat-mini-card">
+          <span class="eyebrow" data-i18n="histAvgRatingLabel">O'rtacha baho</span>
+          <div class="stat-mini-val" id="histAvgRating"><span class="rating-pill-md tier-none">—</span></div>
+        </div>
+        <div class="card stat-mini-card">
+          <span class="eyebrow" data-i18n="histAvgPercentLabel">Bajarilish</span>
+          <div class="stat-mini-val" id="histAvgPercent">0%</div>
+        </div>
+      </section>
+
+      <!-- GitHub-style Rating Heatmap -->
+      <section class="card heatmap-card" aria-label="Reyting setkasi">
+        <div class="heatmap-head">
+          <div>
+            <h3 class="card-title" data-i18n="heatmapTitle">🟩 Yillik Reyting Setkasi</h3>
+            <p class="heatmap-sub" id="heatmapSubtitle">—</p>
+          </div>
+          <div class="heatmap-legend">
+            <span class="legend-chip"><i class="dot none"></i> —</span>
+            <span class="legend-chip"><i class="dot poor"></i> 1–3.9</span>
+            <span class="legend-chip"><i class="dot low"></i> 4–5.9</span>
+            <span class="legend-chip"><i class="dot ok"></i> 6–7.4</span>
+            <span class="legend-chip"><i class="dot good"></i> 7.5–8.9</span>
+            <span class="legend-chip"><i class="dot motm"></i> 9–10 ★</span>
+          </div>
+        </div>
+
+        <div class="heatmap-scroll" id="heatmapScroll">
+          <div class="heatmap-wrap">
+            <div class="heatmap-months" id="heatmapMonths"></div>
+            <div class="heatmap-body">
+              <div class="heatmap-weekdays" id="heatmapWeekdays"></div>
+              <div class="heatmap-grid" id="heatmapGrid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="history-workspace">
+        <div class="card history-days-card">
+          <div class="card-header">
+            <h3 class="card-title" data-i18n="histDaysListTitle">📆 Kunlar ro'yxati</h3>
+          </div>
+          <div class="history-days-list" id="historyDaysList"></div>
+        </div>
+
+        <div class="card history-detail-card" id="historyDetailCard"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Settings / Export / Sync Modal -->
+  <div class="modal-backdrop" id="dataModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle" data-i18n="modalTitle">Sozlamalar va Ma'lumotlar</h3>
+        <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Yopish">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-section">
+          <h4 data-i18n="cloudSyncTitle">☁️ Bulutli sinxronizatsiya (2 ta qurilma)</h4>
+          <p class="modal-desc" data-i18n="cloudSyncDesc">
+            Ikkala telefoningizda ham bir xil Sync kodi tursa, ma'lumotlar avtomatik sinxronlashadi. Internetsiz paytda telefonda saqlanib, internet chiqqanda o'zi yuklanadi.
+          </p>
+          <div class="sync-code-row">
+            <input type="text" id="syncIdInput" class="input" placeholder="Sync kodi (masalan: tartib-2026)" maxlength="40" />
+            <button class="btn btn-primary" id="saveSyncIdBtn" type="button" data-i18n="syncNowBtn">🔄 Sinxronlash</button>
+          </div>
+          <p class="sync-status-msg" id="cloudSyncStatus"></p>
+        </div>
+
+        <div class="modal-section">
+          <h4 data-i18n="exportSectionTitle">Excel va Zaxira nusxa</h4>
+          <p class="modal-desc" data-i18n="exportDesc">
+            Har bir kunlik reyting va bajarilgan ishlarni Excelga (CSV) yuklab olishingiz yoki JSON orqali ko'chirishingiz mumkin.
+          </p>
+          <div class="modal-btn-group">
+            <button class="btn btn-secondary" id="exportCsvBtn" type="button" data-i18n="exportCsvBtn">📊 Excel (CSV) yuklash</button>
+            <button class="btn btn-secondary" id="exportJsonBtn" type="button" data-i18n="exportJsonBtn">💾 JSON zaxira</button>
+            <label class="btn btn-secondary file-btn">
+              <span data-i18n="importJsonBtn">📥 JSON yuklash</span>
+              <input type="file" id="importJsonInput" accept=".json,application/json" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h4 data-i18n="dayControlTitle">Kunlik boshqaruv</h4>
+          <p class="modal-desc" data-i18n="dayControlDesc">
+            Har kunlik routine'ni yangi kun uchun tozalash yoki barcha ma'lumotlarni noldan boshlash.
+          </p>
+          <div class="modal-btn-group">
+            <button class="btn btn-secondary" id="resetDayBtn" type="button" data-i18n="resetDayBtn">🔄 Har kunlik vazifalarni yangilash</button>
+            <button class="btn btn-danger" id="resetAllBtn" type="button" data-i18n="resetAllBtn">🗑 Barchasini tozalash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
