@@ -889,6 +889,7 @@
   }
 
   function renderAddDaysPicker() {
+    if (!els.addDaysPicker) return;
     renderDayChipsGrid(els.addDaysPicker, addSelectedDays, addIsOneTime, (wd) => {
       addIsOneTime = false;
       if (addSelectedDays.includes(wd)) {
@@ -901,8 +902,12 @@
       renderAddDaysPicker();
     });
 
-    els.selectAllDaysBtn.classList.toggle("active", !addIsOneTime && addSelectedDays.length === 7);
-    els.selectOneTimeBtn.classList.toggle("active", addIsOneTime);
+    if (els.selectAllDaysBtn) {
+      els.selectAllDaysBtn.classList.toggle("active", !addIsOneTime && addSelectedDays.length === 7);
+    }
+    if (els.selectOneTimeBtn) {
+      els.selectOneTimeBtn.classList.toggle("active", addIsOneTime);
+    }
   }
 
   function renderEditDaysPicker() {
@@ -1499,17 +1504,21 @@
     renderRoutine();
   });
 
-  els.selectAllDaysBtn.addEventListener("click", () => {
-    addIsOneTime = false;
-    addSelectedDays = [...WEEKDAY_ORDER];
-    renderAddDaysPicker();
-  });
+  if (els.selectAllDaysBtn) {
+    els.selectAllDaysBtn.addEventListener("click", () => {
+      addIsOneTime = false;
+      addSelectedDays = [...WEEKDAY_ORDER];
+      renderAddDaysPicker();
+    });
+  }
 
-  els.selectOneTimeBtn.addEventListener("click", () => {
-    addIsOneTime = true;
-    addSelectedDays = [];
-    renderAddDaysPicker();
-  });
+  if (els.selectOneTimeBtn) {
+    els.selectOneTimeBtn.addEventListener("click", () => {
+      addIsOneTime = true;
+      addSelectedDays = [];
+      renderAddDaysPicker();
+    });
+  }
 
   els.editAllDaysBtn.addEventListener("click", () => {
     editIsOneTime = false;
@@ -1523,7 +1532,9 @@
     renderEditDaysPicker();
   });
 
-  els.addTaskForm.addEventListener("submit", addTask);
+  if (els.addTaskForm) {
+    els.addTaskForm.addEventListener("submit", addTask);
+  }
   els.editTaskForm.addEventListener("submit", saveEditedTask);
 
   els.closeEditModalBtn.addEventListener("click", () => {
