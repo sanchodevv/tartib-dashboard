@@ -15,7 +15,12 @@
       appTitle: "Tartib",
       streakUnit: "kun",
       navToday: "📋 Kun tartibi",
-      navHistory: "📅 Kunlar tarixi va reyting",
+      navProfile: "👤 Profil",
+      profileNamePlaceholder: "Ismingiz...",
+      profileBioPlaceholder: "Shaxsiy shior yoki asosiy maqsadingiz...",
+      savedLabel: "Saqlandi",
+      profileStreakBadge: "kun ketma-ket",
+      profileRoutineBadge: "ta haftalik vazifa",
       dailyProgressLabel: "Bugungi natija",
       matchRatingLabel: "Kunlik reyting",
       autoRatingHint: "Ishlar bajarilishiga qarab",
@@ -105,7 +110,12 @@
       appTitle: "Tartib",
       streakUnit: "days",
       navToday: "📋 Routine",
-      navHistory: "📅 History & Ratings",
+      navProfile: "👤 Profile",
+      profileNamePlaceholder: "Your name...",
+      profileBioPlaceholder: "Your personal motto or main goal...",
+      savedLabel: "Saved",
+      profileStreakBadge: "day streak",
+      profileRoutineBadge: "routine tasks",
       dailyProgressLabel: "Today's Progress",
       matchRatingLabel: "Match Rating",
       autoRatingHint: "Calculated from daily tasks",
@@ -240,6 +250,11 @@
       lang: "uz",
       theme: "light",
       currentDate: getLocalDateKey(),
+      profile: {
+        name: "",
+        bio: "",
+        avatar: ""
+      },
       tasks: [],
       history: {},
       updatedAt: 0
@@ -253,6 +268,7 @@
   let selectedHistoryDate = state.currentDate;
   let syncStatus = navigator.onLine ? "local" : "offline";
   let syncTimeout = null;
+  let profileSavedTimeout = null;
   let isSyncing = false;
 
   // Add-form day selection state
@@ -265,6 +281,10 @@
   let editIsOneTime = false;
 
   const els = {
+    topbarAvatarBtn: document.getElementById("topbarAvatarBtn"),
+    topbarAvatarImg: document.getElementById("topbarAvatarImg"),
+    topbarAvatarFallback: document.getElementById("topbarAvatarFallback"),
+    brandGreeting: document.getElementById("brandGreeting"),
     todayDateText: document.getElementById("todayDateText"),
     syncBadge: document.getElementById("syncBadge"),
     syncText: document.getElementById("syncText"),
@@ -275,9 +295,17 @@
     themeIcon: document.getElementById("themeIcon"),
     dataModalBtn: document.getElementById("dataModalBtn"),
     navTodayBtn: document.getElementById("navTodayBtn"),
-    navHistoryBtn: document.getElementById("navHistoryBtn"),
+    navProfileBtn: document.getElementById("navProfileBtn"),
     todayView: document.getElementById("todayView"),
-    historyView: document.getElementById("historyView"),
+    profileView: document.getElementById("profileView"),
+    profileAvatarImg: document.getElementById("profileAvatarImg"),
+    profileAvatarPlaceholder: document.getElementById("profileAvatarPlaceholder"),
+    avatarUploadInput: document.getElementById("avatarUploadInput"),
+    removeAvatarBtn: document.getElementById("removeAvatarBtn"),
+    profileNameInput: document.getElementById("profileNameInput"),
+    profileBioInput: document.getElementById("profileBioInput"),
+    profileSavedBadge: document.getElementById("profileSavedBadge"),
+    profileBadgesRow: document.getElementById("profileBadgesRow"),
     progressPercent: document.getElementById("progressPercent"),
     progressFraction: document.getElementById("progressFraction"),
     heroRatingBadge: document.getElementById("heroRatingBadge"),
@@ -288,6 +316,7 @@
     weekStrip: document.getElementById("weekStrip"),
     weekdayTabs: document.getElementById("weekdayTabs"),
     jumpToTodayBtn: document.getElementById("jumpToTodayBtn"),
+    toggleAddFormBtn: document.getElementById("toggleAddFormBtn"),
     addTaskForm: document.getElementById("addTaskForm"),
     taskStartTime: document.getElementById("taskStartTime"),
     taskEndTime: document.getElementById("taskEndTime"),
@@ -399,11 +428,18 @@
     if (!raw || typeof raw !== "object") return def;
     const currentDate = typeof raw.currentDate === "string" ? raw.currentDate : def.currentDate;
 
+    const rawProfile = raw.profile && typeof raw.profile === "object" ? raw.profile : {};
+
     return {
       version: 2,
       lang: raw.lang === "en" ? "en" : "uz",
       theme: raw.theme === "dark" ? "dark" : "light",
       currentDate,
+      profile: {
+        name: typeof rawProfile.name === "string" ? rawProfile.name.slice(0, 40) : "",
+        bio: typeof rawProfile.bio === "string" ? rawProfile.bio.slice(0, 100) : "",
+        avatar: typeof rawProfile.avatar === "string" && rawProfile.avatar.startsWith("data:image/") ? rawProfile.avatar : ""
+      },
       tasks: Array.isArray(raw.tasks)
         ? raw.tasks.map((item) => normalizeTask(item, currentDate)).filter((item) => item.title)
         : [],
@@ -789,6 +825,7 @@
     }
 
     renderWeekStrip(percent, autoRating);
+    renderProfileHeader();
   }
 
   function renderWeekStrip(todayPercent, todayRating) {
@@ -812,7 +849,7 @@
       pill.title = `${key}: ${pct !== null ? pct + "%" : "—"}`;
       pill.addEventListener("click", () => {
         selectedHistoryDate = key;
-        switchView("history");
+        switchView("profile");
       });
 
       const nameEl = document.createElement("span");
@@ -1278,13 +1315,96 @@
       .replace(/"/g, "&quot;");
   }
 
+  function renderProfileHeader() {
+    const prof = state.profile || { name: "", bio: "", avatar: "" };
+    const hasAvatar = Boolean(prof.avatar);
+
+    els.brandGreeting.textContent = prof.name.trim() ? prof.name.trim() : t("appTitle");
+
+    if (hasAvatar) {
+      els.topbarAvatarImg.src = prof.avatar;
+      els.topbarAvatarImg.hidden = false;
+      els.topbarAvatarFallback.style.display = "none";
+
+      els.profileAvatarImg.src = prof.avatar;
+      els.profileAvatarImg.hidden = false;
+      els.profileAvatarPlaceholder.hidden = true;
+      els.removeAvatarBtn.hidden = false;
+    } else {
+      els.topbarAvatarImg.hidden = true;
+      els.topbarAvatarImg.removeAttribute("src");
+      els.topbarAvatarFallback.style.display = "block";
+
+      els.profileAvatarImg.hidden = true;
+      els.profileAvatarImg.removeAttribute("src");
+      els.profileAvatarPlaceholder.hidden = false;
+      els.removeAvatarBtn.hidden = true;
+    }
+
+    if (document.activeElement !== els.profileNameInput) {
+      els.profileNameInput.value = prof.name || "";
+    }
+    if (document.activeElement !== els.profileBioInput) {
+      els.profileBioInput.value = prof.bio || "";
+    }
+
+    const streak = calculateStreak();
+    const todayStats = getTodayStats();
+    const todayTier = getRatingTier(todayStats.autoRating);
+    els.profileBadgesRow.innerHTML = `
+      <span class="streak-badge">🔥 ${streak} ${t("profileStreakBadge")}</span>
+      <span class="rating-pill-sm ${todayTier.cls}">${formatRating(todayStats.autoRating, { withStar: true })}</span>
+      <span class="tag">${state.tasks.length} ${t("profileRoutineBadge")}</span>
+    `;
+  }
+
+  function flashProfileSaved() {
+    els.profileSavedBadge.classList.add("visible");
+    clearTimeout(profileSavedTimeout);
+    profileSavedTimeout = setTimeout(() => {
+      els.profileSavedBadge.classList.remove("visible");
+    }, 1500);
+  }
+
+  function compressAvatarFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const size = 220;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          URL.revokeObjectURL(url);
+          resolve(dataUrl);
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = (err) => {
+        URL.revokeObjectURL(url);
+        reject(err);
+      };
+      img.src = url;
+    });
+  }
+
   function switchView(viewName) {
     activeView = viewName;
     els.todayView.hidden = viewName !== "today";
-    els.historyView.hidden = viewName !== "history";
+    els.profileView.hidden = viewName !== "profile";
     els.navTodayBtn.classList.toggle("active", viewName === "today");
-    els.navHistoryBtn.classList.toggle("active", viewName === "history");
-    if (viewName === "history") {
+    els.navProfileBtn.classList.toggle("active", viewName === "profile");
+    if (viewName === "profile") {
+      renderProfileHeader();
       renderHistoryView();
     }
   }
@@ -1296,7 +1416,7 @@
     renderWeekdayTabs();
     renderAddDaysPicker();
     renderRoutine();
-    if (activeView === "history") {
+    if (activeView === "profile") {
       renderHistoryView();
     }
   }
@@ -1492,8 +1612,54 @@
   }
 
   // Event Listeners
+  els.topbarAvatarBtn.addEventListener("click", () => switchView("profile"));
   els.navTodayBtn.addEventListener("click", () => switchView("today"));
-  els.navHistoryBtn.addEventListener("click", () => switchView("history"));
+  els.navProfileBtn.addEventListener("click", () => switchView("profile"));
+
+  els.toggleAddFormBtn.addEventListener("click", () => {
+    const isHidden = els.addTaskForm.hidden;
+    els.addTaskForm.hidden = !isHidden;
+    els.toggleAddFormBtn.setAttribute("aria-expanded", String(isHidden));
+    els.toggleAddFormBtn.textContent = isHidden ? "−" : "+";
+    if (isHidden && els.taskTitle) {
+      els.taskTitle.focus();
+    }
+  });
+
+  els.avatarUploadInput.addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressAvatarFile(file);
+      state.profile.avatar = dataUrl;
+      saveState();
+      renderProfileHeader();
+      flashProfileSaved();
+    } catch {
+      // Ignore invalid image files
+    }
+    e.target.value = "";
+  });
+
+  els.removeAvatarBtn.addEventListener("click", () => {
+    state.profile.avatar = "";
+    saveState();
+    renderProfileHeader();
+    flashProfileSaved();
+  });
+
+  els.profileNameInput.addEventListener("input", () => {
+    state.profile.name = els.profileNameInput.value.slice(0, 40);
+    els.brandGreeting.textContent = state.profile.name.trim() ? state.profile.name.trim() : t("appTitle");
+    saveState();
+    flashProfileSaved();
+  });
+
+  els.profileBioInput.addEventListener("input", () => {
+    state.profile.bio = els.profileBioInput.value.slice(0, 100);
+    saveState();
+    flashProfileSaved();
+  });
 
   els.jumpToTodayBtn.addEventListener("click", () => {
     selectedWeekday = getWeekdayOfDateKey(state.currentDate);

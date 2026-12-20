@@ -1,4 +1,4 @@
-const CACHE_NAME = "tartib-app-v4";
+const CACHE_NAME = "tartib-app-v5";
 const ASSETS = [
   "./",
   "./index.html",

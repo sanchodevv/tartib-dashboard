@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Tartib — Kunlik Routine & Reyting Dashboard</title>
+  <title>Tartib — Kunlik Routine & Profil</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
@@ -17,13 +17,14 @@
     <!-- Top Navigation Bar -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <button class="brand-logo" id="topbarAvatarBtn" type="button" aria-label="Profilga o'tish">
+          <img id="topbarAvatarImg" alt="Profil rasmi" hidden />
+          <svg id="topbarAvatarFallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
-        </div>
+        </button>
         <div>
-          <h1 class="brand-title" data-i18n="appTitle">Tartib</h1>
+          <h1 class="brand-title" id="brandGreeting">Tartib</h1>
           <p class="brand-subtitle" id="todayDateText">—</p>
         </div>
       </div>
@@ -57,7 +58,7 @@
     <!-- Primary Navigation Tabs -->
     <nav class="main-nav" aria-label="Asosiy bo'limlar">
       <button class="nav-tab active" data-view="today" id="navTodayBtn" type="button" data-i18n="navToday">📋 Kun tartibi</button>
-      <button class="nav-tab" data-view="history" id="navHistoryBtn" type="button" data-i18n="navHistory">📅 Kunlar tarixi va reyting</button>
+      <button class="nav-tab" data-view="profile" id="navProfileBtn" type="button" data-i18n="navProfile">👤 Profil</button>
     </nav>
 
     <!-- VIEW 1: ROUTINE & TODAY -->
@@ -114,14 +115,14 @@
         <!-- 7-Day Routine Switcher -->
         <section class="card weekday-switch-card" aria-label="Hafta kunlari jadvali">
           <div class="weekday-switch-head">
-            <span class="eyebrow" data-i18n="weeklyPlannerLabel">Haftalik routine (kunni tanlab tuzing)</span>
+            <span class="eyebrow" data-i18n="weeklyPlannerLabel">Haftalik routine</span>
             <button class="btn-mini-reset" id="jumpToTodayBtn" type="button" hidden data-i18n="backToTodayBtn">Bugunga qaytish</button>
           </div>
           <div class="weekday-tabs" id="weekdayTabs"></div>
         </section>
 
-        <!-- Add Task / Routine Form -->
-        <form class="card add-task-card" id="addTaskForm">
+        <!-- Add Task / Routine Form (berkitilgan, '+' tugmasi orqali ochiladi) -->
+        <form class="card add-task-card" id="addTaskForm" hidden>
           <div class="time-row">
             <label class="time-field">
               <span data-i18n="startTimeLabel">Boshlanish</span>
@@ -194,7 +195,10 @@
         <section class="card routine-card">
           <div class="routine-head">
             <h3 class="card-title" id="routineTitleText">🕒 Bugungi Jadval</h3>
-            <span class="block-count" id="routineCount">0 / 0</span>
+            <div class="routine-head-actions">
+              <span class="block-count" id="routineCount">0 / 0</span>
+              <button class="btn-add-toggle" id="toggleAddFormBtn" type="button" aria-expanded="false" title="Vazifa qo'shish">+</button>
+            </div>
           </div>
           <div class="template-mode-banner" id="templateModeBanner" hidden></div>
           <div id="routineContainer"></div>
@@ -202,8 +206,48 @@
       </main>
     </div>
 
-    <!-- VIEW 2: MULTI-DAY HISTORY & RATINGS -->
-    <div id="historyView" hidden>
+    <!-- VIEW 2: PROFILE (PERSONAL INFO, STATS, HEATMAP & HISTORY) -->
+    <div id="profileView" hidden>
+      <!-- Profile Hero Card -->
+      <section class="card profile-hero-card" aria-label="Shaxsiy profil">
+        <div class="profile-hero-inner">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar-frame" id="profileAvatarFrame">
+              <img id="profileAvatarImg" alt="Sizning rasmingiz" hidden />
+              <span class="profile-avatar-placeholder" id="profileAvatarPlaceholder">👤</span>
+            </div>
+            <label class="avatar-upload-btn" title="Rasm yuklash">
+              <span>📷</span>
+              <input type="file" id="avatarUploadInput" accept="image/*" hidden />
+            </label>
+            <button class="avatar-remove-btn" id="removeAvatarBtn" type="button" title="Rasmni o'chirish" hidden>✕</button>
+          </div>
+
+          <div class="profile-info-col">
+            <div class="profile-inputs-row">
+              <input
+                type="text"
+                id="profileNameInput"
+                class="profile-name-input"
+                placeholder="Ismingiz..."
+                data-i18n-placeholder="profileNamePlaceholder"
+                maxlength="40"
+              />
+              <span class="saved-badge" id="profileSavedBadge" data-i18n="savedLabel">Saqlandi</span>
+            </div>
+            <input
+              type="text"
+              id="profileBioInput"
+              class="profile-bio-input"
+              placeholder="Shaxsiy shior yoki asosiy maqsadingiz..."
+              data-i18n-placeholder="profileBioPlaceholder"
+              maxlength="100"
+            />
+            <div class="profile-badges-row" id="profileBadgesRow"></div>
+          </div>
+        </div>
+      </section>
+
       <section class="history-summary-grid" aria-label="Umumiy statistika">
         <div class="card stat-mini-card">
           <span class="eyebrow" data-i18n="histTotalDaysLabel">Kunlar</span>
@@ -354,7 +398,7 @@
             Har kunlik routine'ni yangi kun uchun tozalash yoki barcha ma'lumotlarni noldan boshlash.
           </p>
           <div class="modal-btn-group">
-            <button class="btn btn-secondary" id="resetDayBtn" type="button" data-i18n="resetDayBtn">🔄 Har kunlik vazifalarni yangilash</button>
+            <button class="btn btn-secondary" id="resetDayBtn" type="button" data-i18n="resetDayBtn">🔄 Bugungi kunni yangilash</button>
             <button class="btn btn-danger" id="resetAllBtn" type="button" data-i18n="resetAllBtn">🗑 Barchasini tozalash</button>
           </div>
         </div>
